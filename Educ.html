@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDUC Posts | Panitikan Portfolio</title>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&family=Open+Sans:wght@300;400;600&family=Montserrat:wght@400;500;600;700&family=Lato:wght@300;400;700&family=Source+Sans+Pro:wght@300;400;600&display=swap">
+    
+    <style>
+        /* ============================================
+           GLOBAL STYLES & RESET
+        ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2196f3;
+            --primary-dark: #1565c0;
+            --primary-light: #64b5f6;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+            --light-text: #7f8c8d;
+            --white: #ffffff;
+            --border-color: #e0e0e0;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-medium: rgba(0, 0, 0, 0.12);
+            --gradient-blue: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            --error-color: #f44336;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --info-color: #2196f3;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 30px;
+        }
+
+        /* ============================================
+           HEADER STYLES
+        ============================================ */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--primary-color);
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: var(--gradient-blue);
+            border-radius: 2px;
+        }
+
+        .page-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: var(--light-text);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* ============================================
+           MAIN LAYOUT
+        ============================================ */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============================================
+           ADD POST FORM STYLES (FOR ANNA ONLY)
+        ============================================ */
+        .add-post-section {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95));
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(224, 224, 224, 0.5);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 30px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        .post-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--dark-text);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label i {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            padding: 14px 18px;
+            border: 2px solid rgba(224, 224, 224, 0.7);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--white);
+            color: var(--dark-text);
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.15);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* ============================================
+           STYLE OPTIONS SECTION
+        ============================================ */
+        .style-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .color-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .color-option {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: var(--dark-text);
+            transform: scale(1.1);
+        }
+
+        .color-option.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-shadow: 0 0 3px rgba(0,0,0,0.5);
+        }
+
+        /* Color presets */
+        .color-blue { background-color: #2196f3; }
+        .color-purple { background-color: #7e57c2; }
+        .color-green { background-color: #4caf50; }
+        .color-red { background-color: #f44336; }
+        .color-orange { background-color: #ff9800; }
+        .color-teal { background-color: #009688; }
+        .color-pink { background-color: #e91e63; }
+        .color-brown { background-color: #795548; }
+        .color-dark { background-color: #2c3e50; }
+        .color-black { background-color: #000000; }
+
+        /* ============================================
+           FONT OPTIONS
+        ============================================ */
+        .font-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .font-option {
+            padding: 12px 15px;
+            border: 2px solid rgba(224, 224, 224, 0.7);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            background: var(--white);
+            text-align: left;
+        }
+
+        .font-option:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .font-option.selected {
+            border-color: var(--primary-color);
+            background: rgba(33, 150, 243, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Font family classes */
+        .font-poppins { font-family: 'Poppins', sans-serif; }
+        .font-roboto { font-family: 'Roboto', sans-serif; }
+        .font-open-sans { font-family: 'Open Sans', sans-serif; }
+        .font-montserrat { font-family: 'Montserrat', sans-serif; }
+        .font-lato { font-family: 'Lato', sans-serif; }
+        .font-source-sans { font-family: 'Source Sans Pro', sans-serif; }
+
+        /* ============================================
+           BUTTON STYLES
+        ============================================ */
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: var(--gradient-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(33, 150, 243, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(33, 150, 243, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .btn-danger {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(244, 67, 54, 0.3);
+        }
+
+        /* ============================================
+           POSTS DISPLAY SECTION
+        ============================================ */
+        .posts-section {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .posts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .posts-count {
+            font-size: 1.1rem;
+            color: var(--light-text);
+            background: rgba(33, 150, 243, 0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        /* ============================================
+           CATEGORY SECTIONS (FOR VIEWERS)
+        ============================================ */
+        .category-section {
+            margin-bottom: 40px;
+        }
+
+        .category-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(33, 150, 243, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-title i {
+            color: var(--primary-color);
+        }
+
+        /* ============================================
+           POSTS GRID
+        ============================================ */
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .posts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============================================
+           POST CARD STYLES
+        ============================================ */
+        .post-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95));
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(224, 224, 224, 0.5);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .post-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(33, 150, 243, 0.15);
+            border-color: transparent;
+        }
+
+        .post-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-blue);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .post-card:hover::before {
+            opacity: 1;
+        }
+
+        .post-category {
+            display: inline-block;
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--primary-color);
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            align-self: flex-start;
+        }
+
+        .post-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .post-subtitle {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--light-text);
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        /* IMPORTANTE: Ito ang key para ma-preserve ang formatting */
+        .post-description {
+            font-size: 1rem;
+            color: var(--dark-text);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            flex-grow: 1;
+            white-space: pre-wrap; /* IMPORTANTE: I-preserve ang formatting */
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space-collapse: preserve;
+        }
+
+        .post-description.preview {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3; /* Show only 3 lines */
+            -webkit-box-orient: vertical;
+            max-height: 4.8em; /* 3 lines * 1.6 line-height */
+        }
+
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(224, 224, 224, 0.5);
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+
+        .post-date {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ============================================
+           POST ACTIONS
+        ============================================ */
+        .post-actions {
+            display: flex;
+            gap: 10px;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .post-card:hover .post-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1.1rem;
+        }
+
+        .edit-btn {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--info-color);
+        }
+
+        .edit-btn:hover {
+            background: rgba(33, 150, 243, 0.2);
+            transform: scale(1.1);
+        }
+
+        .delete-btn {
+            background: rgba(244, 67, 54, 0.1);
+            color: var(--error-color);
+        }
+
+        .delete-btn:hover {
+            background: rgba(244, 67, 54, 0.2);
+            transform: scale(1.1);
+        }
+
+        .view-btn {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--primary-color);
+        }
+
+        .view-btn:hover {
+            background: rgba(33, 150, 243, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* ============================================
+           NO POSTS MESSAGE
+        ============================================ */
+        .no-posts {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--light-text);
+            grid-column: 1 / -1;
+        }
+
+        .no-posts i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .no-posts h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--dark-text);
+        }
+
+        /* ============================================
+           POST DETAIL MODAL
+        ============================================ */
+        .post-detail-modal .modal-content {
+            max-width: 800px;
+            padding: 50px;
+        }
+
+        .post-detail {
+            max-height: 70vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .post-detail::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .post-detail::-webkit-scrollbar-track {
+            background: rgba(33, 150, 243, 0.1);
+            border-radius: 4px;
+        }
+
+        .post-detail::-webkit-scrollbar-thumb {
+            background: rgba(33, 150, 243, 0.3);
+            border-radius: 4px;
+        }
+
+        .post-detail::-webkit-scrollbar-thumb:hover {
+            background: rgba(33, 150, 243, 0.5);
+        }
+
+        /* IMPORTANTE: Ito para sa full description sa modal */
+        .full-description {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(224, 224, 224, 0.5);
+            white-space: pre-wrap; /* I-preserve ang formatting */
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space-collapse: preserve;
+            text-align: left; /* Siguraduhin na left aligned ang text */
+        }
+
+        /* Para sa special formatting */
+        .special-format {
+            text-align: center;
+            line-height: 1.8;
+            font-style: italic;
+        }
+
+        /* ============================================
+           MODAL STYLES
+        ============================================ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95));
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            animation: scaleIn 0.5s ease-out;
+            border: 1px solid rgba(224, 224, 224, 0.3);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            color: var(--light-text);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: var(--primary-color);
+            background: rgba(33, 150, 243, 0.1);
+            transform: rotate(90deg);
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        /* ============================================
+           NOTIFICATION STYLES
+        ============================================ */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 18px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transform: translateX(150%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 400px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, var(--success-color), #2e7d32);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--error-color), #c62828);
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, var(--warning-color), #ef6c00);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, var(--info-color), #1565c0);
+        }
+
+        .notification-icon {
+            font-size: 1.5rem;
+        }
+
+        /* ============================================
+           BACK BUTTON
+        ============================================ */
+        .back-container {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(224, 224, 224, 0.5);
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            background: var(--gradient-blue);
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(33, 150, 243, 0.3);
+            padding-right: 45px;
+        }
+
+        .back-button::before {
+            content: '←';
+            position: absolute;
+            right: -20px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover::before {
+            right: 15px;
+            opacity: 1;
+        }
+
+        /* ============================================
+           ANIMATIONS
+        ============================================ */
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+        ============================================ */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .page-title {
+                font-size: 2.2rem;
+            }
+            
+            .main-layout {
+                gap: 20px;
+            }
+            
+            .add-post-section {
+                position: static;
+            }
+            
+            .style-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .posts-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .notification {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+            
+            .post-detail-modal .modal-content {
+                padding: 30px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 1.8rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .modal-content {
+                padding: 25px 20px;
+            }
+            
+            .modal-title {
+                font-size: 1.6rem;
+            }
+            
+            .category-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="page-title">
+                <i class="fas fa-chalkboard-teacher"></i> EDUC 322 Posts
+            </h1>
+            <p class="page-subtitle">
+                Mga posts at materyales para sa EDUC 322. Iba't ibang kategorya ng edukasyon at pagtuturo.
+            </p>
+        </div>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Add Post Form Section (For Anna Only - Hidden for Viewers) -->
+            <div class="add-post-section" id="addPostSection">
+                <h2 class="section-title">
+                    <i class="fas fa-plus-circle"></i> Add New Post
+                </h2>
+                
+                <form class="post-form" id="postForm">
+                    <input type="hidden" id="postId" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="postTitle">
+                            <i class="fas fa-heading"></i> Pamagat
+                        </label>
+                        <input type="text" id="postTitle" class="form-input" placeholder="Ilagay ang pamagat ng post" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="postSubtitle">
+                            <i class="fas fa-subscript"></i> Subtitle (Optional)
+                        </label>
+                        <input type="text" id="postSubtitle" class="form-input" placeholder="Ilagay ang subtitle (optional)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="postDescription">
+                            <i class="fas fa-align-left"></i> Deskripsyon
+                        </label>
+                        <textarea id="postDescription" class="form-textarea" placeholder="Ilagay ang buong deskripsyon ng post" required></textarea>
+                    </div>
+                    
+                    <!-- BINAGO: Simple input field na lang para sa category -->
+                    <div class="form-group">
+                        <label class="form-label" for="postCategory">
+                            <i class="fas fa-tag"></i> Kategorya
+                        </label>
+                        <input type="text" id="postCategory" class="form-input" placeholder="Ilagay ang gusto mong kategorya (hal: Teaching Strategies, Lesson Plans, etc.)" required>
+                        <p style="margin-top: 5px; color: var(--light-text); font-size: 0.9rem;">
+                            <i class="fas fa-info-circle"></i> Pwede kang gumawa ng sarili mong kategorya
+                        </p>
+                    </div>
+                    
+                    <!-- Style Options -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-palette"></i> Piliin ang Kulay ng Text
+                        </label>
+                        <div class="color-options">
+                            <div class="color-option color-blue selected" data-color="#2196f3"></div>
+                            <div class="color-option color-purple" data-color="#7e57c2"></div>
+                            <div class="color-option color-green" data-color="#4caf50"></div>
+                            <div class="color-option color-red" data-color="#f44336"></div>
+                            <div class="color-option color-orange" data-color="#ff9800"></div>
+                            <div class="color-option color-teal" data-color="#009688"></div>
+                            <div class="color-option color-pink" data-color="#e91e63"></div>
+                            <div class="color-option color-brown" data-color="#795548"></div>
+                            <div class="color-option color-dark" data-color="#2c3e50"></div>
+                            <div class="color-option color-black" data-color="#000000"></div>
+                        </div>
+                        <input type="hidden" id="textColor" value="#2196f3">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-font"></i> Piliin ang Font
+                        </label>
+                        <div class="font-options">
+                            <div class="font-option font-poppins selected" data-font="Poppins">
+                                Poppins
+                            </div>
+                            <div class="font-option font-roboto" data-font="Roboto">
+                                Roboto
+                            </div>
+                            <div class="font-option font-open-sans" data-font="Open Sans">
+                                Open Sans
+                            </div>
+                            <div class="font-option font-montserrat" data-font="Montserrat">
+                                Montserrat
+                            </div>
+                            <div class="font-option font-lato" data-font="Lato">
+                                Lato
+                            </div>
+                            <div class="font-option font-source-sans" data-font="Source Sans Pro">
+                                Source Sans Pro
+                            </div>
+                        </div>
+                        <input type="hidden" id="textFont" value="Poppins">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-save"></i> Save Post
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="clearBtn">
+                            <i class="fas fa-eraser"></i> Clear Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Posts Display Section -->
+            <div class="posts-section">
+                <div class="posts-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-list"></i> Mga Posts ayon sa Kategorya
+                    </h2>
+                    <div class="posts-count" id="postsCount">0 Posts</div>
+                </div>
+                
+                <!-- Posts organized by category (For viewers) -->
+                <div id="categoriesContainer">
+                    <!-- Categories with posts will be dynamically added here -->
+                </div>
+                
+                <!-- Posts Grid (For Anna/Admin view) - Initially Hidden -->
+                <div class="posts-grid" id="postsGrid" style="display: none;">
+                    <!-- Posts will be loaded here for Anna -->
+                    <div class="no-posts" id="noPosts">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <h3>Walang mga post</h3>
+                        <p>Magsimula sa pamamagitan ng pag-add ng unang post!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Back Button -->
+        <div class="back-container">
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Bumalik sa Portfolio
+            </button>
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal (For Anna Only) -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('deleteModal')">&times;</button>
+            <h2 class="modal-title">
+                <i class="fas fa-exclamation-triangle"></i> Kumpirmasyon
+            </h2>
+            <p id="deleteMessage" style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 20px;">
+                Sigurado ka bang gusto mong i-delete ang post na ito?
+            </p>
+            <div class="modal-actions">
+                <button class="btn btn-danger" onclick="confirmDelete()" style="flex: 1;">
+                    <i class="fas fa-trash"></i> Oo, i-delete
+                </button>
+                <button class="btn btn-secondary" onclick="closeModal('deleteModal')" style="flex: 1;">
+                    <i class="fas fa-times"></i> Huwag
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Post Detail Modal (For Viewers) -->
+    <div class="modal post-detail-modal" id="postDetailModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('postDetailModal')">&times;</button>
+            <div class="post-detail" id="postDetailContent">
+                <!-- Post details will be loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBVW8m5mG8Mp5KTLOjPlCeGZSjJyOVl_Ac",
+            authDomain: "panitikan-dea3f.firebasestorage.app",
+            projectId: "panitikan-dea3f",
+            storageBucket: "panitikan-dea3f.appspot.com",
+            messagingSenderId: "656867521564",
+            appId: "1:656867521564:web:8d60fdba7185012e895bd9",
+            measurementId: "G-077XG3JMDV"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // Global variables
+        let currentUser = null;
+        let posts = [];
+        let categories = [];
+        let postToDelete = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check authentication
+            await checkAuthentication();
+            
+            // Initialize event listeners
+            initializeEventListeners();
+            
+            // Load posts
+            loadPosts();
+        });
+
+        // Check if user is authenticated
+        async function checkAuthentication() {
+            return new Promise((resolve) => {
+                auth.onAuthStateChanged((user) => {
+                    if (user) {
+                        currentUser = user;
+                        console.log("User is authenticated:", user.email);
+                        
+                        // Check if it's Anna
+                        if (user.email === 'annaglenda@gmail.com') {
+                            // Anna can edit posts
+                            console.log("Anna is logged in - edit access granted");
+                            document.getElementById('addPostSection').style.display = 'block';
+                        } else {
+                            // Other users can only view - hide the add post section
+                            console.log("Other user logged in - view only");
+                            document.getElementById('addPostSection').style.display = 'none';
+                        }
+                        resolve(true);
+                    } else {
+                        // Not logged in - VIEW ONLY MODE
+                        console.log("Not logged in - view only mode");
+                        document.getElementById('addPostSection').style.display = 'none';
+                        
+                        // Don't redirect, just proceed with view mode
+                        currentUser = null;
+                        resolve(true);
+                    }
+                });
+            });
+        }
+
+        // Initialize all event listeners
+        function initializeEventListeners() {
+            // Form submission (only for Anna)
+            document.getElementById('postForm').addEventListener('submit', handleFormSubmit);
+            
+            // Clear form button (only for Anna)
+            document.getElementById('clearBtn').addEventListener('click', clearForm);
+            
+            // Color selection
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('textColor').value = this.getAttribute('data-color');
+                });
+            });
+            
+            // Font selection
+            document.querySelectorAll('.font-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.font-option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('textFont').value = this.getAttribute('data-font');
+                });
+            });
+        }
+
+        // Handle form submission (only for Anna)
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            // Check if user is Anna
+            if (!currentUser || currentUser.email !== 'annaglenda@gmail.com') {
+                showNotification('Kailangan mag-login bilang Anna upang mag-add o mag-edit ng post', 'error');
+                return;
+            }
+            
+            const postId = document.getElementById('postId').value;
+            const title = document.getElementById('postTitle').value.trim();
+            const subtitle = document.getElementById('postSubtitle').value.trim();
+            const description = document.getElementById('postDescription').value; // DONT TRIM - preserve spaces
+            const category = document.getElementById('postCategory').value.trim();
+            const textColor = document.getElementById('textColor').value;
+            const textFont = document.getElementById('textFont').value;
+            
+            // Validation (SUBTITLE IS NOW OPTIONAL)
+            if (!title || !description || !category) {
+                showNotification('Pakikumpleto ang Title, Deskripsyon at Kategorya', 'warning');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sine-save...';
+            submitBtn.disabled = true;
+            
+            try {
+                const postData = {
+                    title: title,
+                    subtitle: subtitle, // This can be empty string now
+                    description: description, // Preserve original formatting
+                    category: category,
+                    textColor: textColor,
+                    textFont: textFont,
+                    userId: currentUser.uid,
+                    userEmail: currentUser.email,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                
+                let result;
+                if (postId) {
+                    // Update existing post
+                    result = await db.collection('educ_posts').doc(postId).update({
+                        ...postData,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    showNotification('Matagumpay na na-update ang post!', 'success');
+                } else {
+                    // Create new post
+                    result = await db.collection('educ_posts').add(postData);
+                    showNotification('Matagumpay na na-save ang post!', 'success');
+                }
+                
+                // Clear form and reload posts
+                clearForm();
+                loadPosts();
+                
+            } catch (error) {
+                console.error('Error saving post:', error);
+                showNotification('Error sa pag-save ng post: ' + error.message, 'error');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Clear form
+        function clearForm() {
+            document.getElementById('postForm').reset();
+            document.getElementById('postId').value = '';
+            document.getElementById('submitBtn').innerHTML = '<i class="fas fa-save"></i> Save Post';
+            document.getElementById('submitBtn').classList.remove('btn-warning');
+            
+            // Reset style options to defaults
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector('.color-option.color-blue').classList.add('selected');
+            document.getElementById('textColor').value = '#2196f3';
+            
+            document.querySelectorAll('.font-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector('.font-option.font-poppins').classList.add('selected');
+            document.getElementById('textFont').value = 'Poppins';
+        }
+
+        // Load posts from Firestore
+        async function loadPosts() {
+            try {
+                const postsGrid = document.getElementById('postsGrid');
+                const categoriesContainer = document.getElementById('categoriesContainer');
+                const postsCount = document.getElementById('postsCount');
+                
+                // Show loading
+                categoriesContainer.innerHTML = '<div style="text-align: center; padding: 40px;"><i class="fas fa-spinner fa-spin fa-2x" style="color: var(--primary-color);"></i><p>Loading posts...</p></div>';
+                
+                let snapshot;
+                
+                // ALL USERS SEE ALL POSTS (no filtering by user)
+                snapshot = await db.collection('educ_posts').get();
+                
+                posts = [];
+                snapshot.forEach(doc => {
+                    posts.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+                
+                // Update posts count
+                postsCount.textContent = `${posts.length} Posts`;
+                
+                // Manual sorting by date (newest first)
+                posts.sort((a, b) => {
+                    const timeA = a.createdAt ? (a.createdAt.toDate ? a.createdAt.toDate().getTime() : new Date(a.createdAt).getTime()) : 0;
+                    const timeB = b.createdAt ? (b.createdAt.toDate ? b.createdAt.toDate().getTime() : new Date(b.createdAt).getTime()) : 0;
+                    return timeB - timeA; // Descending
+                });
+                
+                // Display posts based on user type
+                if (currentUser && currentUser.email === 'annaglenda@gmail.com') {
+                    // Anna sees all posts in grid view (organized by date)
+                    displayAdminPosts();
+                } else {
+                    // Viewers see posts organized by category
+                    displayCategoryView();
+                }
+                
+            } catch (error) {
+                console.error('Error loading posts:', error);
+                showNotification('Error sa pag-load ng mga post: ' + error.message, 'error');
+                
+                const postsGrid = document.getElementById('postsGrid');
+                const categoriesContainer = document.getElementById('categoriesContainer');
+                
+                postsGrid.innerHTML = `
+                    <div class="no-posts">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error sa pag-load ng mga post</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+                
+                categoriesContainer.innerHTML = `
+                    <div class="no-posts">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error sa pag-load ng mga post</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display posts for Anna (admin view)
+        function displayAdminPosts() {
+            const postsGrid = document.getElementById('postsGrid');
+            const categoriesContainer = document.getElementById('categoriesContainer');
+            
+            // Hide category container, show grid
+            categoriesContainer.style.display = 'none';
+            postsGrid.style.display = 'grid';
+            
+            // Check if there are posts
+            if (posts.length === 0) {
+                postsGrid.innerHTML = `
+                    <div class="no-posts">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <h3>Walang mga post</h3>
+                        <p>Magsimula sa pamamagitan ng pag-add ng unang post!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Display posts in grid
+            postsGrid.innerHTML = '';
+            posts.forEach(post => {
+                const postCard = createAdminPostCard(post);
+                postsGrid.appendChild(postCard);
+            });
+        }
+
+        // Display posts organized by category for viewers
+        function displayCategoryView() {
+            const postsGrid = document.getElementById('postsGrid');
+            const categoriesContainer = document.getElementById('categoriesContainer');
+            
+            // Hide grid, show category container
+            postsGrid.style.display = 'none';
+            categoriesContainer.style.display = 'block';
+            categoriesContainer.innerHTML = '';
+            
+            // Check if there are posts
+            if (posts.length === 0) {
+                categoriesContainer.innerHTML = `
+                    <div class="no-posts">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <h3>Walang mga post</h3>
+                        <p>Walang mga post na available sa ngayon.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Group posts by category
+            const postsByCategory = {};
+            posts.forEach(post => {
+                const category = post.category || 'Iba Pa';
+                if (!postsByCategory[category]) {
+                    postsByCategory[category] = [];
+                }
+                postsByCategory[category].push(post);
+            });
+            
+            // Sort categories alphabetically
+            const sortedCategories = Object.keys(postsByCategory).sort();
+            
+            // Display each category with its posts
+            sortedCategories.forEach(category => {
+                const categorySection = document.createElement('div');
+                categorySection.className = 'category-section';
+                
+                // Create category title
+                const categoryTitle = document.createElement('h3');
+                categoryTitle.className = 'category-title';
+                categoryTitle.innerHTML = `<i class="fas fa-folder"></i> ${category}`;
+                
+                // Create posts grid for this category
+                const categoryPostsGrid = document.createElement('div');
+                categoryPostsGrid.className = 'posts-grid';
+                
+                // Add posts to this category (sorted by date, newest first)
+                postsByCategory[category].forEach(post => {
+                    const postCard = createViewerPostCard(post);
+                    categoryPostsGrid.appendChild(postCard);
+                });
+                
+                categorySection.appendChild(categoryTitle);
+                categorySection.appendChild(categoryPostsGrid);
+                categoriesContainer.appendChild(categorySection);
+            });
+        }
+
+        // Create post card for Anna (admin view)
+        function createAdminPostCard(post) {
+            const card = document.createElement('div');
+            card.className = 'post-card';
+            card.style.color = post.textColor || '#2c3e50';
+            card.style.fontFamily = post.textFont || 'Poppins, sans-serif';
+            
+            // Format date
+            let dateString = 'Kamakailan lang';
+            if (post.createdAt && post.createdAt.toDate) {
+                const date = post.createdAt.toDate();
+                dateString = date.toLocaleDateString('tl-PH', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } else if (post.createdAt) {
+                dateString = new Date(post.createdAt).toLocaleDateString('tl-PH');
+            }
+            
+            // Show subtitle only if exists
+            const subtitleHtml = post.subtitle ? 
+                `<p class="post-subtitle">${post.subtitle}</p>` : 
+                '';
+            
+            card.innerHTML = `
+                <div class="post-actions">
+                    <button class="action-btn edit-btn" onclick="editPost('${post.id}')" title="I-edit ang post">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn delete-btn" onclick="openDeleteModal('${post.id}')" title="I-delete ang post">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                
+                <span class="post-category">${post.category || 'Walang Kategorya'}</span>
+                <h3 class="post-title">${post.title || 'Walang Pamagat'}</h3>
+                ${subtitleHtml}
+                <div class="post-description">${post.description || 'Walang Deskripsyon'}</div>
+                
+                <div class="post-meta">
+                    <div class="post-date">
+                        <i class="far fa-calendar"></i> ${dateString}
+                    </div>
+                    <div class="post-author">
+                        <i class="far fa-user"></i> ${post.userEmail ? post.userEmail.split('@')[0] : 'Author'}
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Create post card for viewers - WALANG "TIGNAN LAHAT NG POSTS" BUTTON
+        function createViewerPostCard(post) {
+            const card = document.createElement('div');
+            card.className = 'post-card';
+            card.style.color = post.textColor || '#2c3e50';
+            card.style.fontFamily = post.textFont || 'Poppins, sans-serif';
+            
+            // Format date
+            let dateString = 'Kamakailan lang';
+            if (post.createdAt && post.createdAt.toDate) {
+                const date = post.createdAt.toDate();
+                dateString = date.toLocaleDateString('tl-PH', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } else if (post.createdAt) {
+                dateString = new Date(post.createdAt).toLocaleDateString('tl-PH');
+            }
+            
+            // Show subtitle only if exists
+            const subtitleHtml = post.subtitle ? 
+                `<p class="post-subtitle">${post.subtitle}</p>` : 
+                '';
+            
+            // Truncate description for preview pero preserve line breaks
+            const descriptionPreview = post.description ? 
+                (post.description.length > 200 ? post.description.substring(0, 200) + '...' : post.description) : 
+                'Walang Deskripsyon';
+            
+            card.innerHTML = `
+                <div class="post-actions">
+                    <button class="action-btn view-btn" onclick="viewPostDetail('${post.id}')" title="Tingnan ang buong post">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                
+                <span class="post-category">${post.category || 'Walang Kategorya'}</span>
+                <h3 class="post-title">${post.title || 'Walang Pamagat'}</h3>
+                ${subtitleHtml}
+                <div class="post-description preview">${descriptionPreview}</div>
+                
+                <div class="post-meta">
+                    <div class="post-date">
+                        <i class="far fa-calendar"></i> ${dateString}
+                    </div>
+                    <div class="post-author">
+                        <i class="far fa-user"></i> ${post.userEmail ? post.userEmail.split('@')[0] : 'Author'}
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // View post detail (for viewers) - PRESERVE FORMATTING
+        function viewPostDetail(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            
+            // Format date
+            let dateString = 'Kamakailan lang';
+            if (post.createdAt && post.createdAt.toDate) {
+                const date = post.createdAt.toDate();
+                dateString = date.toLocaleDateString('tl-PH', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } else if (post.createdAt) {
+                dateString = new Date(post.createdAt).toLocaleDateString('tl-PH');
+            }
+            
+            // Show subtitle only if exists
+            const subtitleHtml = post.subtitle ? 
+                `<p class="post-subtitle" style="font-size: 1.2rem; color: var(--light-text); margin-bottom: 20px; font-style: italic;">${post.subtitle}</p>` : 
+                '';
+            
+            // Create a container with preserved formatting
+            const postDetailContent = document.getElementById('postDetailContent');
+            
+            // Build the content with proper line breaks and formatting
+            postDetailContent.innerHTML = `
+                <div style="color: ${post.textColor || '#2c3e50'}; font-family: ${post.textFont || 'Poppins, sans-serif'}">
+                    <span class="post-category">${post.category || 'Walang Kategorya'}</span>
+                    <h2 class="post-title" style="font-size: 2.2rem; margin-top: 10px;">${post.title || 'Walang Pamagat'}</h2>
+                    ${subtitleHtml}
+                    
+                    <div class="post-meta" style="margin-top: 20px; margin-bottom: 30px;">
+                        <div class="post-date">
+                            <i class="far fa-calendar"></i> ${dateString}
+                        </div>
+                        <div class="post-author">
+                            <i class="far fa-user"></i> ${post.userEmail ? post.userEmail.split('@')[0] : 'Author'}
+                        </div>
+                    </div>
+                    
+                    <div class="full-description">
+                        ${post.description.replace(/\n/g, '<br>') || 'Walang Deskripsyon'}
+                    </div>
+                </div>
+            `;
+            
+            // Open modal
+            document.getElementById('postDetailModal').classList.add('active');
+        }
+
+        // Edit post (only for Anna)
+        async function editPost(postId) {
+            // Check if user is Anna
+            if (!currentUser || currentUser.email !== 'annaglenda@gmail.com') {
+                showNotification('Kailangan mag-login bilang Anna upang mag-edit ng post', 'error');
+                return;
+            }
+            
+            try {
+                const doc = await db.collection('educ_posts').doc(postId).get();
+                if (doc.exists) {
+                    const post = doc.data();
+                    
+                    // Fill form with post data
+                    document.getElementById('postId').value = postId;
+                    document.getElementById('postTitle').value = post.title || '';
+                    document.getElementById('postSubtitle').value = post.subtitle || '';
+                    document.getElementById('postDescription').value = post.description || '';
+                    document.getElementById('postCategory').value = post.category || '';
+                    
+                    // Set color
+                    const color = post.textColor || '#2196f3';
+                    document.querySelectorAll('.color-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                        if (opt.getAttribute('data-color') === color) {
+                            opt.classList.add('selected');
+                        }
+                    });
+                    document.getElementById('textColor').value = color;
+                    
+                    // Set font
+                    const font = post.textFont || 'Poppins';
+                    document.querySelectorAll('.font-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                        if (opt.getAttribute('data-font') === font) {
+                            opt.classList.add('selected');
+                        }
+                    });
+                    document.getElementById('textFont').value = font;
+                    
+                    // Update button text
+                    document.getElementById('submitBtn').innerHTML = '<i class="fas fa-sync-alt"></i> Update Post';
+                    
+                    // Scroll to form
+                    document.querySelector('.add-post-section').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    
+                    showNotification('Maaari mo nang i-edit ang post', 'info');
+                }
+            } catch (error) {
+                console.error('Error loading post for editing:', error);
+                showNotification('Error sa pag-load ng post para i-edit', 'error');
+            }
+        }
+
+        // Open delete confirmation modal (only for Anna)
+        function openDeleteModal(postId) {
+            // Check if user is Anna
+            if (!currentUser || currentUser.email !== 'annaglenda@gmail.com') {
+                showNotification('Kailangan mag-login bilang Anna upang mag-delete ng post', 'error');
+                return;
+            }
+            
+            postToDelete = postId;
+            const modal = document.getElementById('deleteModal');
+            
+            // Find post title
+            const post = posts.find(p => p.id === postId);
+            const title = post ? post.title : 'this post';
+            
+            document.getElementById('deleteMessage').innerHTML = `
+                Sigurado ka bang gusto mong i-delete ang post na "<strong>${title}</strong>"?
+                <br><small style="color: var(--error-color);">Hindi na maibabalik ang post kapag na-delete na.</small>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            if (modalId === 'deleteModal') {
+                postToDelete = null;
+            }
+        }
+
+        // Confirm delete (only for Anna)
+        async function confirmDelete() {
+            if (!postToDelete) return;
+            
+            // Check if user is Anna
+            if (!currentUser || currentUser.email !== 'annaglenda@gmail.com') {
+                showNotification('Kailangan mag-login bilang Anna upang mag-delete ng post', 'error');
+                return;
+            }
+            
+            try {
+                await db.collection('educ_posts').doc(postToDelete).delete();
+                showNotification('Matagumpay na na-delete ang post!', 'success');
+                
+                // Remove from local array
+                posts = posts.filter(post => post.id !== postToDelete);
+                
+                // Update display
+                if (currentUser && currentUser.email === 'annaglenda@gmail.com') {
+                    displayAdminPosts();
+                } else {
+                    displayCategoryView();
+                }
+                
+                // Update posts count
+                document.getElementById('postsCount').textContent = `${posts.length} Posts`;
+                
+                // Close modal
+                closeModal('deleteModal');
+                
+            } catch (error) {
+                console.error('Error deleting post:', error);
+                showNotification('Error sa pag-delete ng post: ' + error.message, 'error');
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            // Set icon based on type
+            let icon = 'fa-info-circle';
+            if (type === 'success') icon = 'fa-check-circle';
+            if (type === 'error') icon = 'fa-exclamation-circle';
+            if (type === 'warning') icon = 'fa-exclamation-triangle';
+            
+            notification.innerHTML = `
+                <i class="fas ${icon} notification-icon"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            // Remove notification after delay
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        container.removeChild(notification);
+                    }
+                }, 400);
+            }, 4000);
+        }
+
+        // Go back to portfolio
+        function goBack() {
+            window.location.href = 'page.html#educ322';
+        }
+
+        // Initialize real-time listener for posts
+        function initializeRealtimeListener() {
+            // All users get real-time updates
+            db.collection('educ_posts')
+                .onSnapshot((snapshot) => {
+                    const changes = snapshot.docChanges();
+                    if (changes.length > 0) {
+                        loadPosts(); // Reload posts when there are changes
+                    }
+                }, (error) => {
+                    console.error("Real-time listener error:", error);
+                });
+        }
+
+        // Initialize real-time listener after authentication
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = user;
+            }
+            initializeRealtimeListener();
+        });
+    </script>
+</body>
+</html>
